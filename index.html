@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<!--
+    File: index.html
+    GUI Assignment: HW3: Dynamic Multiplication Table
+    Daniyal Soharwardi
+    daniyal_soharwardi@student.uml.edu
+    Date created: June 5, 2026
+    Copyright (c) 2026 by Daniyal Soharwardi. All rights reserved. May be freely copied or
+    excerpted for educational purposes with credit to the author.
+
+    Description: This program generated a multiplication table dynamically. The table
+    was created based on user input, where it generated a table based on the row and column ranges.
+    The table has a range within -50 and 50 for the numbers, as well as using sticky headers for 
+    some of the rows and columns. This was a relatively easy assignment, as I had some prior experience with java as well.
+    It was not too hard, and the concept was not hard to grasp.
+ 
+    Sources:
+    https://www.w3schools.com/js/
+    https://stackoverflow.com/questions/8302166/dynamic-creation-of-table-with-dom
+    https://www.w3schools.com/html/html_styles.asp
+    https://www.w3schools.com/jsref/met_win_prompt.asp
+    https://stackoverflow.com/questions/70991556/how-to-create-user-input-in-the-javascript-console
+    https://www.geeksforgeeks.org/javascript/javascript-program-to-print-multiplication-table-of-a-number/
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dynamic Multiplication Table</title>
+ 
+  <style>
+    /* basic page styles */
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background: white;
+    }
+ 
+    h1 {
+      font-size: 20px;
+      margin-bottom: 5px;
+    }
+ 
+    h2 {
+      font-size: 15px;
+      margin: 15px 0 8px;
+    }
+ 
+    /* layout */
+    .field {
+      margin-bottom: 8px;
+    }
+ 
+    .field label {
+      display: inline-block;
+      width: 200px;
+    }
+ 
+    .field input {
+      width: 120px;
+      padding: 3px 5px;
+      border: 1px solid #999;
+    }
+ 
+    .field input.input-error {
+      border-color: red;
+      background: #fff0f0;
+    }
+ 
+    .btn-generate {
+      margin-top: 10px;
+      padding: 5px 16px;
+      cursor: pointer;
+    }
+ 
+    /* error / success messages */
+    .message {
+      display: none;
+      margin-top: 10px;
+      padding: 6px 10px;
+      font-size: 14px;
+    }
+ 
+    .message.error {
+      color: red;
+      border: 1px solid red;
+      background: #fff0f0;
+    }
+ 
+    .message.success {
+      color: green;
+      border: 1px solid green;
+      background: #f0fff0;
+    }
+ 
+    /* table */
+    .table-section {
+      display: none;
+      margin-top: 20px;
+    }
+ 
+    .table-meta-info {
+      font-size: 13px;
+      color: #555;
+      margin-bottom: 8px;
+    }
+ 
+    /* table scroll */
+    .table-scroll {
+      overflow: auto;
+      max-height: 500px;
+      border: 1px solid #ccc;
+    }
+ 
+    table {
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 100%;
+    }
+ 
+    /* top header row */
+    thead th {
+      position: sticky;
+      top: 0;
+      background: #336699;
+      color: white;
+      padding: 5px 10px;
+      text-align: right;
+      white-space: nowrap;
+      z-index: 2;
+      border: 1px solid #225588;
+    }
+ 
+    /* corner cell */
+    thead th:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 3;
+      background: #224466;
+    }
+ 
+    /* left column */
+    tbody tr th {
+      position: sticky;
+      left: 0;
+      background: #336699;
+      color: white;
+      padding: 4px 10px;
+      text-align: right;
+      white-space: nowrap;
+      z-index: 1;
+      border: 1px solid #225588;
+    }
+ 
+    /* data cells */
+    tbody td {
+      padding: 4px 10px;
+      text-align: right;
+      white-space: nowrap;
+      border: 1px solid #ddd;
+    }
+ 
+    /* alternating row colors */
+    tbody tr:nth-child(odd)  td { background: #ffffff; }
+    tbody tr:nth-child(even) td { background: #eef4fb; }
+ 
+    /* row hover highlight */
+    tbody tr:hover td { background: #d0e4f7; }
+ 
+    td.zero-result { color: #aaa; }
+  </style>
+</head>
+<body>
+ 
+  <h1>Dynamic Multiplication Table</h1>
+ 
+  <hr />
+ 
+  <!-- input form -->
+  <h2>Please enter the table ranges</h2>
+ 
+  <div class="field">
+    <label for="colMin">Minimum Column Value</label>
+    <input type="number" id="colMin" value="1" min="-50" max="50" />
+  </div>
+  <div class="field">
+    <label for="colMax">Maximum Column Value</label>
+    <input type="number" id="colMax" value="10" min="-50" max="50" />
+  </div>
+  <div class="field">
+    <label for="rowMin">Minimum Row Value</label>
+    <input type="number" id="rowMin" value="1" min="-50" max="50" />
+  </div>
+  <div class="field">
+    <label for="rowMax">Maximum Row Value</label>
+    <input type="number" id="rowMax" value="10" min="-50" max="50" />
+  </div>
+ 
+  <button class="btn-generate" onclick="generateTable()">Generate Table</button>
+ 
+  <!-- error / success messages (no popups) -->
+  <div class="message error"   id="errorMsg"></div>
+  <div class="message success" id="successMsg"></div>
+ 
+  <hr />
+ 
+  <!-- table output (hidden until generated) -->
+  <div class="table-section" id="tableSection">
+    <div class="table-meta-info" id="tableMeta"></div>
+    <div class="table-scroll" id="tableScroll"></div>
+  </div>
+ 
+
+  <!-- java part -->
+  <script>
+
+    function generateTable() {
+ 
+      /* input values */
+      const colMinRaw = document.getElementById('colMin').value.trim();
+      const colMaxRaw = document.getElementById('colMax').value.trim();
+      const rowMinRaw = document.getElementById('rowMin').value.trim();
+      const rowMaxRaw = document.getElementById('rowMax').value.trim();
+ 
+      /* clear any old errors */
+      ['colMin','colMax','rowMin','rowMax'].forEach(id => {
+        document.getElementById(id).classList.remove('input-error');
+      });
+ 
+      /* check for empty fields */
+      if (colMinRaw === '' || colMaxRaw === '' ||
+          rowMinRaw === '' || rowMaxRaw === '') {
+        showError('All four fields are required. Please fill in every value.');
+        if (colMinRaw === '') document.getElementById('colMin').classList.add('input-error');
+        if (colMaxRaw === '') document.getElementById('colMax').classList.add('input-error');
+        if (rowMinRaw === '') document.getElementById('rowMin').classList.add('input-error');
+        if (rowMaxRaw === '') document.getElementById('rowMax').classList.add('input-error');
+        return;
+      }
+ 
+      /* check that values are integers */
+      /* parseFloat first so "1.5" is caught, then parseInt to use */
+      const colMin = parseInt(colMinRaw, 10);
+      const colMax = parseInt(colMaxRaw, 10);
+      const rowMin = parseInt(rowMinRaw, 10);
+      const rowMax = parseInt(rowMaxRaw, 10);
+ 
+      if (isNaN(colMin) || String(colMin) !== String(Math.trunc(parseFloat(colMinRaw)))) {
+        return showError('Minimum column value must be a whole number (e.g. -5, 0, 12).');
+      }
+      if (isNaN(colMax) || String(colMax) !== String(Math.trunc(parseFloat(colMaxRaw)))) {
+        return showError('Maximum column value must be a whole number (e.g. -5, 0, 12).');
+      }
+      if (isNaN(rowMin) || String(rowMin) !== String(Math.trunc(parseFloat(rowMinRaw)))) {
+        return showError('Minimum row value must be a whole number (e.g. -5, 0, 12).');
+      }
+      if (isNaN(rowMax) || String(rowMax) !== String(Math.trunc(parseFloat(rowMaxRaw)))) {
+        return showError('Maximum row value must be a whole number (e.g. -5, 0, 12).');
+      }
+ 
+      /* check range (-50, 50) */
+      const allVals = [
+        {id:'colMin', v:colMin, label:'Minimum column'},
+        {id:'colMax', v:colMax, label:'Maximum column'},
+        {id:'rowMin', v:rowMin, label:'Minimum row'},
+        {id:'rowMax', v:rowMax, label:'Maximum row'},
+      ];
+      for (const {id, v, label} of allVals) {
+        if (v < -50 || v > 50) {
+          document.getElementById(id).classList.add('input-error');
+          return showError(
+            `${label} value (${v}) is out of range. ` +
+            'All values must be between -50 and 50.'
+          );
+        }
+      }
+ 
+      /* min <= max */
+      if (colMin > colMax) {
+        document.getElementById('colMin').classList.add('input-error');
+        document.getElementById('colMax').classList.add('input-error');
+        return showError(
+          `Minimum column value (${colMin}) must be less than or ` +
+          `equal to maximum column value (${colMax}).`
+        );
+      }
+      if (rowMin > rowMax) {
+        document.getElementById('rowMin').classList.add('input-error');
+        document.getElementById('rowMax').classList.add('input-error');
+        return showError(
+          `Minimum row value (${rowMin}) must be less than or ` +
+          `equal to maximum row value (${rowMax}).`
+        );
+      }
+ 
+      /* make sure page responds */
+      const numCols = colMax - colMin + 1;
+      const numRows = rowMax - rowMin + 1;
+      const cellCount = numCols * numRows;
+ 
+      if (cellCount > 10201) {
+        /* 101 columns x 101 rows = 10,201 is max (-50 to 50) */
+        return showError(
+          'Please use ranges within -50 to 50.'
+        );
+      }
+ 
+      /* build the table */
+      clearMessages();
+ 
+      let html = '<table><thead><tr>';
+ 
+      /* top left cell */
+      html += '<th scope="col">&times;</th>';
+ 
+      /* header row: column (multiplier) values */
+      for (let c = colMin; c <= colMax; c++) {
+        html += `<th scope="col">${c}</th>`;
+      }
+      html += '</tr></thead><tbody>';
+ 
+      /* data rows */
+      for (let r = rowMin; r <= rowMax; r++) {
+        html += '<tr>';
+ 
+        /* row header - multiplication row  */
+        html += `<th scope="row">${r}</th>`;
+ 
+        /* product cells */
+        for (let c = colMin; c <= colMax; c++) {
+          const product = r * c;
+          /* Add a CSS class to zero-result cells for muted styling */
+          const cls = product === 0 ? ' class="zero-result"' : '';
+          html += `<td${cls}>${product}</td>`;
+        }
+        html += '</tr>';
+      }
+      html += '</tbody></table>';
+ 
+      /* inject the table into scroll container */
+      document.getElementById('tableScroll').innerHTML = html;
+ 
+      document.getElementById('tableMeta').innerHTML =
+        `Columns <strong>${colMin}</strong> to <strong>${colMax}</strong> &nbsp;|&nbsp; ` +
+        `Rows <strong>${rowMin}</strong> to <strong>${rowMax}</strong> &nbsp;|&nbsp; ` +
+        `${numCols} x ${numRows} = ${cellCount.toLocaleString()} cells`;
+ 
+      /* show the table section */
+      document.getElementById('tableSection').style.display = 'block';
+ 
+      /* scroll down to the table */
+      document.getElementById('tableSection').scrollIntoView({ behavior: 'smooth' });
+ 
+      /* show success confirmation */
+      showSuccess(`Table generated: ${numCols} column(s) x ${numRows} row(s).`);
+    }
+ 
+    /* show an inline error message */
+    function showError(msg) {
+      const el = document.getElementById('errorMsg');
+      el.textContent = msg;
+      el.style.display = 'block';
+      document.getElementById('successMsg').style.display = 'none';
+      document.getElementById('tableSection').style.display = 'none';
+    }
+ 
+    /* show an inline success message  */
+    function showSuccess(msg) {
+      const el = document.getElementById('successMsg');
+      el.textContent = msg;
+      el.style.display = 'block';
+      document.getElementById('errorMsg').style.display = 'none';
+    }
+ 
+    /* hide both messages */
+    function clearMessages() {
+      document.getElementById('errorMsg').style.display   = 'none';
+      document.getElementById('successMsg').style.display = 'none';
+    }
+ 
+    /* pressing enter in any input field will generate results w*/
+    document.querySelectorAll('input[type="number"]').forEach(input => {
+      input.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') generateTable();
+      });
+    });
+ 
+    /* auto generate the default 1-10 x 1-10 table on page load */
+    generateTable();
+  </script>
+ 
+</body>
+</html>
